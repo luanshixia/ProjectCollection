@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Neon Orbit Pinball</title>
+<meta name="claude:search" content="Neon Orbit is a playable arcade pinball game with a glowing neon table: flippers, plunger, pop bumpers, slingshots, drop targets, a spinner and a kick-out saucer. Players launch the ball, chase skill shots, bonus multipliers and a two-ball-lock multiball with jackpots, using keyboard or touch. Dark space-themed playfield with an orange dot-matrix score display, in the style of classic electromechanical and solid-state pinball machines.">
 <style>
   html, body {
     margin: 0;
@@ -56,6 +57,10 @@ const OUT_L = 20, OUT_R = 490, LANE_X = 455, LANE_CX = 472.5;
 const ARC_CX = 255, ARC_CY = 250, ARC_R = 235;
 const PLUNGER_Y = 850, PLUNGER_TRAVEL = 30;
 const DRAIN_Y = 950;
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } },
+};
 const STEP = 1 / 120, SUB = 8;
 
 const FL_L = 68, FL_R1 = 10, FL_R2 = 5, FL_REST = 0.52, FL_UP = -0.48;
@@ -188,7 +193,7 @@ const game = {
   state: 'attract', score: 0, ball: 1, mult: 1, bonus: 0, extra: 0, extraAwarded: false,
   lanes: [false, false, false], lockLit: false, locks: 0, multiball: false, jackpot: 50000,
   saveTime: 0, saveRunning: false, tiltLevel: 0, tilted: false, skillLane: -1, skillTime: 0,
-  timer: 0, bonusTotal: 0, high: +(localStorage.getItem('neonOrbitHigh') || 0), paused: false,
+  timer: 0, bonusTotal: 0, high: +(store.get('neonOrbitHigh') || 0), paused: false,
 };
 let balls = [];
 let serveQueue = [];
@@ -274,7 +279,7 @@ function gameOver() {
   const isHigh = game.score > game.high;
   if (isHigh) {
     game.high = game.score;
-    localStorage.setItem('neonOrbitHigh', String(game.high));
+    store.set('neonOrbitHigh', String(game.high));
   }
   msg = null; msgQueue.length = 0;
   showMsg(isHigh ? 'NEW HIGH SCORE' : 'GAME OVER', fmt(game.score), 4, true);
@@ -731,7 +736,7 @@ function nudge() {
 // Sound (Web Audio synthesis, no assets)
 // =====================================================================
 const Snd = {
-  ctx: null, master: null, muted: localStorage.getItem('neonOrbitMute') === '1', last: {},
+  ctx: null, master: null, muted: store.get('neonOrbitMute') === '1', last: {},
   init() {
     if (!this.ctx) {
       try {
@@ -745,7 +750,7 @@ const Snd = {
   },
   toggle() {
     this.muted = !this.muted;
-    localStorage.setItem('neonOrbitMute', this.muted ? '1' : '0');
+    store.set('neonOrbitMute', this.muted ? '1' : '0');
     if (this.master) this.master.gain.value = this.muted ? 0 : 0.5;
   },
   limit(key, gap) {
